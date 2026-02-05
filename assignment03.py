@@ -214,3 +214,69 @@ class PhotoApp:
         # status bar for information at bottom
         self.status = tk.Label(root, text="Ready", bd=1, relief="sunken", anchor="w")
         self.status.pack(side="bottom", fill="x")
+    
+    # opening the file dialog to pick a picture
+    def open_file(self):
+        path = filedialog.askopenfilename()
+        if path:
+            if self.logic.load(path):
+                self.show()
+                self.status.config(text=f"File: {path}")
+ 
+    # saving the picture to the computer
+    def save_file(self):
+        if self.logic.image is not None:
+            path = filedialog.asksaveasfilename(defaultextension=".jpg")
+            if path:
+                cv.imwrite(path, self.logic.image)
+                messagebox.showinfo("Success", "Saved!")
+ 
+    # running the math functions and updating screen
+    def do_gray(self): self.logic.make_gray(); self.show()
+    def do_edges(self): self.logic.find_edges(); self.show()
+    def do_light(self, val): self.logic.change_light(val); self.show()
+    def do_contrast(self, val): self.logic.change_contrast(val); self.show()
+    def do_flip(self, mode): self.logic.flip(mode); self.show()
+    # resizing based on user input
+    def do_resize(self):
+        # asking for width and height in pop-up boxes
+        w = simpledialog.askinteger("Input", "Enter Width:")
+        h = simpledialog.askinteger("Input", "Enter Height:")
+        if w and h:
+            self.logic.resize(w, h)
+            self.show()
+ 
+    # going back one step
+    def do_undo(self):
+        if self.logic.undo(): self.show()
+        else: messagebox.showwarning("Warning", "Nothing to undo")
+ 
+    # going forward one step
+    def do_redo(self):
+        if self.logic.redo(): self.show()
+        else: messagebox.showwarning("Warning", "Nothing to redo")
+ 
+    # drawing the photo on the screen
+    def show(self):
+        # changing BGR color to RGB
+        rgb = cv.cvtColor(self.logic.image, cv.COLOR_BGR2RGB)
+        # turning data into picture object
+        img = Image.fromarray(rgb)
+        # making sure it fits the screen size
+        img.thumbnail((800, 600))
+        # making picture ready for label
+        self.tk_pic = ImageTk.PhotoImage(img)
+        # clearing old text and showing picture
+        self.canvas.config(image=self.tk_pic, text="")
+        # showing height and width at the bottom
+        h, w = self.logic.image.shape[:2]
+        self.status.config(text=f"Size: {w}x{h}")
+ 
+# running the application
+if __name__ == "__main__":
+    # starting the window box
+    root = tk.Tk()
+    # starting our app class
+    app = PhotoApp(root)
+    # keeping the window open
+    root.mainloop()
