@@ -10,6 +10,8 @@ import numpy as np
 from PIL import Image, ImageTk
 
 # this class handles the brain of the app
+
+
 class PictureLogic:
     # starting up the class and setting up empty variables
     def __init__(self):
@@ -19,7 +21,7 @@ class PictureLogic:
         self.history = []
         # this list keeps undone steps for the redo button
         self.redo_stack = []
-        
+
     # taking a picture of the current photo to save it in history
     def save_step(self):
         # checking if a photo is loaded before saving
@@ -86,7 +88,8 @@ class PictureLogic:
             # turning slider value to a whole number
             val = int(amount)
             # blur math needs an odd number
-            if val % 2 == 0: val += 1
+            if val % 2 == 0:
+                val += 1
             self.image = cv.GaussianBlur(self.image, (val, val), 0)
 
     # finding sharp lines in the picture
@@ -109,7 +112,8 @@ class PictureLogic:
         if self.image is not None:
             self.save_step()
             # multiplying pixels using alpha variable
-            self.image = cv.convertScaleAbs(self.image, alpha=float(val), beta=0)
+            self.image = cv.convertScaleAbs(
+                self.image, alpha=float(val), beta=0)
 
     # turning the pixels sideways or upside down
     def flip(self, mode):
@@ -122,3 +126,56 @@ class PictureLogic:
         if self.image is not None:
             self.save_step()
             self.image = cv.resize(self.image, (w, h))
+
+            # this class builds the side panel with buttons
+
+
+class SideBar:
+    # setting up the sidebar buttons and sliders
+    def __init__(self, parent, app):
+        # linking this sidebar to the main app
+        self.app = app
+        # making the frame for the sidebar box
+        self.frame = tk.Frame(parent, bd=2, relief="ridge")
+        # sticking the sidebar to the left side
+        self.frame.pack(side="left", fill="y", padx=5, pady=5)
+        # creating the labels and buttons
+        tk.Label(self.frame, text="Filters", font=("Arial", 10, "bold")).pack()
+        tk.Button(self.frame, text="Gray", command=app.do_gray).pack(fill="x")
+        tk.Button(self.frame, text="Edges",
+                  command=app.do_edges).pack(fill="x")
+        # brightness slider variables
+        tk.Label(self.frame, text="Brightness:").pack()
+        self.bright_slide = tk.Scale(
+            self.frame, from_=-100, to=100, orient="horizontal")
+        self.bright_slide.pack()
+        # calling the light function
+        tk.Button(self.frame, text="Apply Light",
+                  command=self.send_light).pack(fill="x")
+        # contrast slider variables
+        tk.Label(self.frame, text="Contrast:").pack()
+        self.cont_slide = tk.Scale(
+            self.frame, from_=1.0, to=3.0, resolution=0.1, orient="horizontal")
+        self.cont_slide.pack()
+        # calling the contrast function
+        tk.Button(self.frame, text="Apply Contrast",
+                  command=self.send_contrast).pack(fill="x")
+        # flip sideways button
+        tk.Button(self.frame, text="Flip Horizontal",
+                  command=self.send_flip).pack(fill="x", pady=5)
+        # resize button
+        tk.Button(self.frame, text="Resize Image",
+                  command=app.do_resize).pack(fill="x", pady=10)
+    # these functions help avoid using lambda
+
+    def send_light(self):
+        # getting value from slider and sending to app
+        self.app.do_light(self.bright_slide.get())
+
+    def send_contrast(self):
+        # getting value from slider and sending to app
+        self.app.do_contrast(self.cont_slide.get())
+
+    def send_flip(self):
+        # sending mode 1 for horizontal flip
+        self.app.do_flip(1)
