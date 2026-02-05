@@ -120,6 +120,12 @@ class PictureLogic:
         if self.image is not None:
             self.save_step()
             self.image = cv.flip(self.image, mode)
+    # Rotating the image by 90 degrees clockwise
+    def rotate_90(self):
+        if self.image is not None:
+            self.save_step()
+            # Uses OpenCV built-in rotation
+            self.image = cv.rotate(self.image, cv.ROTATE_90_CLOCKWISE)
 
     # changing the width and height of the pixel
     def resize(self, w, h):
@@ -163,6 +169,9 @@ class SideBar:
         # flip sideways button
         tk.Button(self.frame, text="Flip Horizontal",
                   command=self.send_flip).pack(fill="x", pady=5)
+        # Transform Buttons
+        tk.Label(self.frame, text="Transform", font=("Arial", 10, "bold")).pack(pady=(10, 0))
+        tk.Button(self.frame, text="Rotate 90°", command=app.do_rotate).pack(fill="x")
         # resize button
         tk.Button(self.frame, text="Resize Image",
                   command=app.do_resize).pack(fill="x", pady=10)
@@ -237,6 +246,10 @@ class PhotoApp:
     def do_light(self, val): self.logic.change_light(val); self.show()
     def do_contrast(self, val): self.logic.change_contrast(val); self.show()
     def do_flip(self, mode): self.logic.flip(mode); self.show()
+    # function for the rotate button
+    def do_rotate(self): 
+        self.logic.rotate_90()
+        self.show()
     # resizing based on user input
     def do_resize(self):
         # asking for width and height in pop-up boxes
