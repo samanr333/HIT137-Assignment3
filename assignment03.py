@@ -1,0 +1,124 @@
+# importing the window tool
+import tkinter as tk
+# importing pop-up boxes and file tools
+from tkinter import filedialog, messagebox, simpledialog
+# importing open cv as cv
+import cv2 as cv
+# importing math tools for pictures
+import numpy as np
+# importing tools to help show photos on labels
+from PIL import Image, ImageTk
+
+# this class handles the brain of the app
+class PictureLogic:
+    # starting up the class and setting up empty variables
+    def __init__(self):
+        # this variable holds the actual photo data
+        self.image = None
+        # this list keeps history to undo when we need
+        self.history = []
+        # this list keeps undone steps for the redo button
+        self.redo_stack = []
+        
+    # taking a picture of the current photo to save it in history
+    def save_step(self):
+        # checking if a photo is loaded before saving
+        if self.image is not None:
+            # adding a copy of the current photo to our history list
+            self.history.append(self.image.copy())
+            # clearing redo stack because a new change was made
+            self.redo_stack = []
+            # if the list has more than 10 items, remove the oldest one
+            if len(self.history) > 10:
+                self.history.pop(0)
+
+    # removing the current photo and going back to the last version
+    def undo(self):
+        # checking if we have enough steps to go back
+        if len(self.history) > 1:
+            # move current photo to redo pile
+            self.redo_stack.append(self.history.pop())
+            # setting the main image to the one that was saved before it
+            self.image = self.history[-1].copy()
+            return True
+        return False
+
+    # grabbing the photo we just undid and putting it back
+    def redo(self):
+        # checking if there is anything in the redo pile
+        if self.redo_stack:
+            # take the photo out of redo
+            undone_photo = self.redo_stack.pop()
+            # put it back in history
+            self.history.append(undone_photo)
+            # make it the current image
+            self.image = undone_photo.copy()
+            return True
+        return False
+
+    # reading the photo file from the computer path
+    def load(self, path):
+        # reading the photo file
+        self.image = cv.imread(path)
+        # checking if the photo actually opened
+        if self.image is not None:
+            # clearing the old history and redo pile
+            self.history = []
+            self.redo_stack = []
+            # saving this first version as step zero
+            self.save_step()
+            return True
+        return False
+
+    # turning colors into black and white
+    def make_gray(self):
+        if self.image is not None:
+            self.save_step()
+            # changing color format to gray
+            temp = cv.cvtColor(self.image, cv.COLOR_BGR2GRAY)
+            # turning it back to color format so window can read it
+            self.image = cv.cvtColor(temp, cv.COLOR_GRAY2BGR)
+
+    # smudging the pixels to make it look blurry
+    def make_blur(self, amount):
+        if self.image is not None:
+            self.save_step()
+            # turning slider value to a whole number
+            val = int(amount)
+            # blur math needs an odd number
+            if val % 2 == 0: val += 1
+            self.image = cv.GaussianBlur(self.image, (val, val), 0)
+
+    # finding sharp lines in the picture
+    def find_edges(self):
+        if self.image is not None:
+            self.save_step()
+            # looking for edges
+            temp = cv.Canny(self.image, 100, 200)
+            self.image = cv.cvtColor(temp, cv.COLOR_GRAY2BGR)
+
+    # making the photo brighter or darker
+    def change_light(self, val):
+        if self.image is not None:
+            self.save_step()
+            # adding brightness using beta variable
+            self.image = cv.convertScaleAbs(self.image, alpha=1, beta=int(val))
+
+    # making colors pop more or less
+    def change_contrast(self, val):
+        if self.image is not None:
+            self.save_step()
+            # multiplying pixels using alpha variable
+            self.image = cv.convertScaleAbs(self.image, alpha=float(val), beta=0)
+
+    # turning the pixels sideways or upside down
+    def flip(self, mode):
+        if self.image is not None:
+            self.save_step()
+            self.image = cv.flip(self.image, mode)
+
+    # changing the width and height of the pixel
+    def resize(self, w, h):
+        if self.image is not None:
+            self.save_step()
+            self.image = cv.resize(self.image, (w, h))
