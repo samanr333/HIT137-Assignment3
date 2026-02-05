@@ -179,3 +179,38 @@ class SideBar:
     def send_flip(self):
         # sending mode 1 for horizontal flip
         self.app.do_flip(1)
+# this class builds the main window and connects everything
+class PhotoApp:
+    # setting up the window, logic, and screen
+    def __init__(self, root):
+        # saving the root window
+        self.root = root
+        self.root.title("My Photo Editor")
+        self.root.geometry("1100x750")
+        # connecting the brain of the app
+        self.logic = PictureLogic()
+        # building the top menu bar
+        self.menu = tk.Menu(root)
+        root.config(menu=self.menu)
+        # file menu options
+        file_menu = tk.Menu(self.menu, tearoff=0)
+        self.menu.add_cascade(label="File", menu=file_menu)
+        file_menu.add_command(label="Open", command=self.open_file)
+        file_menu.add_command(label="Save", command=self.save_file)
+        file_menu.add_separator()
+        file_menu.add_command(label="Exit", command=root.quit)
+ 
+        # edit menu options
+        edit_menu = tk.Menu(self.menu, tearoff=0)
+        self.menu.add_cascade(label="Edit", menu=edit_menu)
+        edit_menu.add_command(label="Undo", command=self.do_undo)
+        edit_menu.add_command(label="Redo", command=self.do_redo)
+ 
+        # setting up sidebar and the picture display
+        self.sidebar = SideBar(root, self)
+        self.canvas = tk.Label(root, text="Open a photo", bg="grey")
+        self.canvas.pack(expand=True, fill="both")
+ 
+        # status bar for information at bottom
+        self.status = tk.Label(root, text="Ready", bd=1, relief="sunken", anchor="w")
+        self.status.pack(side="bottom", fill="x")
